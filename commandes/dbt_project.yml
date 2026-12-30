@@ -1,0 +1,4 @@
+# dbt_project.yml
+name: commandes
+version: "1.0.0"
+profile: commandes

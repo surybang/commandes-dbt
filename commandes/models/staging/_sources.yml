@@ -1,0 +1,6 @@
+# models/staging/_sources.yml
+sources:
+  - name: raw            # le schéma où le script a chargé les tables
+    tables:
+      - name: commandes
+      - name: fournisseurs
