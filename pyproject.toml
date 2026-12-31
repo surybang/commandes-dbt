@@ -20,6 +20,7 @@ exclude_rules = "ST06, LT02, LT09"
 
 [tool.sqlfluff.templater.jinja]
 apply_dbt_builtins = true
+load_macros_from_path = "commandes/macros"
 
 [tool.sqlfluff.layout.type.comma]
 line_position = "leading"
