@@ -56,3 +56,19 @@ unit_tests:
         - {id_commande: 2, est_en_retard: true}
         - {id_commande: 3, est_en_retard: null}
         - {id_commande: 4, est_en_retard: false}
+
+  - name: test_versions_fournisseurs
+    description: "Une valeur qui revient ouvre une nouvelle version, une photo identique n'en ouvre pas."
+    model: dim_fournisseurs_historique
+    given:
+      - input: ref('stg_fournisseurs')
+        rows:
+          - {id_fournisseur: F02, nom_fournisseur: BoisPlus, delai_promis_jours: 5, _as_of_date: 2026-09-01}
+          - {id_fournisseur: F02, nom_fournisseur: BoisPlus, delai_promis_jours: 5, _as_of_date: 2026-10-01}
+          - {id_fournisseur: F02, nom_fournisseur: BoisPlus, delai_promis_jours: 8, _as_of_date: 2026-11-01}
+          - {id_fournisseur: F02, nom_fournisseur: BoisPlus, delai_promis_jours: 5, _as_of_date: 2026-12-01}
+    expect:
+      rows:
+        - {id_fournisseur: F02, delai_promis_jours: 5, _valid_from: 2026-09-01, _valid_to: 2026-11-01, _is_current: false}
+        - {id_fournisseur: F02, delai_promis_jours: 8, _valid_from: 2026-11-01, _valid_to: 2026-12-01, _is_current: false}
+        - {id_fournisseur: F02, delai_promis_jours: 5, _valid_from: 2026-12-01, _valid_to: 9999-12-31, _is_current: true}

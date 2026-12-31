@@ -4,10 +4,13 @@ sources:
     tables:
       - name: commandes
       - name: fournisseurs
+        config:
+          loaded_at_field: "cast(_as_of_date as timestamptz)"
+          freshness:
+            warn_after: {count: 35, period: day}
 
 models:
   - name: stg_commandes
-    description: "Une ligne par version reçue d'une commande."
     columns:
       - name: id_commande
         data_tests:
@@ -16,14 +19,22 @@ models:
         data_tests:
           - not_null
           - positif
+      - name: _loaded_at
+        data_tests:
+          - not_null
 
   - name: stg_fournisseurs
-    description: "Une ligne par fournisseur."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [id_fournisseur, _as_of_date]
     columns:
       - name: id_fournisseur
         data_tests:
-          - unique
           - not_null
       - name: delai_promis_jours
         data_tests:
-        - positif
+          - positif
+      - name: _as_of_date
+        data_tests:
+          - not_null

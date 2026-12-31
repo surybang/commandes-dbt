@@ -35,12 +35,24 @@ connexion.execute(
     [datetime.now()],
 )
 
-# Les fournisseurs : on remplace la liste par la plus récente
-connexion.execute(f"""
-    CREATE OR REPLACE TABLE raw.fournisseurs AS
-    SELECT *, DATE '{DATES[mois]}' AS _as_of_date
-    FROM read_csv('{URL}/{mois}/fournisseurs.csv', all_varchar = true)
+# Les fournisseurs : on garde toutes les photos, chacune avec sa date
+connexion.execute("""
+    CREATE TABLE IF NOT EXISTS raw.fournisseurs (
+        id_fournisseur VARCHAR,
+        nom VARCHAR,
+        delai_promis_jours VARCHAR,
+        _as_of_date DATE,
+        _loaded_at TIMESTAMP
+    )
 """)
+connexion.execute(
+    f"""
+    INSERT INTO raw.fournisseurs
+    SELECT *, DATE '{DATES[mois]}', ?::TIMESTAMP
+    FROM read_csv('{URL}/{mois}/fournisseurs.csv', all_varchar = true)
+    """,
+    [datetime.now()],
+)
 
 connexion.close()
 print(f"{mois} chargé")
