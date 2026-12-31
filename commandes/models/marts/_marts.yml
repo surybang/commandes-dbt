@@ -1,0 +1,13 @@
+# models/marts/_marts.yml
+models:
+  - name: fct_commandes
+    description: "Une ligne par commande, avec son délai et son retard."
+    columns:
+      - name: id_fournisseur
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fournisseurs')
+                field: id_fournisseur
+              config:
+                severity: warn

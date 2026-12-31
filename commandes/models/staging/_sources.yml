@@ -4,3 +4,19 @@ sources:
     tables:
       - name: commandes
       - name: fournisseurs
+      # models/staging/_staging.yml
+models:
+  - name: stg_commandes
+    description: "Une ligne par version reçue d'une commande."
+    columns:
+      - name: id_commande
+        data_tests:
+          - not_null
+
+  - name: stg_fournisseurs
+    description: "Une ligne par fournisseur."
+    columns:
+      - name: id_fournisseur
+        data_tests:
+          - unique
+          - not_null

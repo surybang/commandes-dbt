@@ -1,0 +1,9 @@
+# models/intermediate/_intermediate.yml
+models:
+  - name: int_commandes_dedoublonnees
+    description: "Une ligne par commande : la version livrée si elle existe."
+    columns:
+      - name: id_commande
+        data_tests:
+          - unique
+          - not_null
