@@ -1,7 +1,12 @@
-# models/marts/_marts.yml
 models:
   - name: fct_commandes
     description: "Une ligne par commande, avec son délai et son retard."
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "date_livraison >= date_commande"
+          config:
+            severity: warn
     columns:
       - name: id_fournisseur
         data_tests:
@@ -11,3 +16,28 @@ models:
                 field: id_fournisseur
               config:
                 severity: warn
+      - name: quantite
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 500
+
+unit_tests:
+  - name: test_calcul_du_retard
+    description: "On est en retard à partir du lendemain du délai promis."
+    model: fct_commandes
+    given:
+      - input: ref('int_commandes_dedoublonnees')
+        rows:
+          - {id_commande: 1, id_fournisseur: F01, date_commande: 2026-09-01, date_livraison: 2026-09-04}
+          - {id_commande: 2, id_fournisseur: F01, date_commande: 2026-09-01, date_livraison: 2026-09-05}
+          - {id_commande: 3, id_fournisseur: F01, date_commande: 2026-09-01, date_livraison: null}
+      - input: ref('dim_fournisseurs')
+        rows:
+          - {id_fournisseur: F01, delai_promis_jours: 3}
+    expect:
+      rows:
+        - {id_commande: 1, est_en_retard: false}
+        - {id_commande: 2, est_en_retard: true}
+        - {id_commande: 3, est_en_retard: null}

@@ -4,7 +4,7 @@ sources:
     tables:
       - name: commandes
       - name: fournisseurs
-      # models/staging/_staging.yml
+
 models:
   - name: stg_commandes
     description: "Une ligne par version reçue d'une commande."
@@ -12,6 +12,10 @@ models:
       - name: id_commande
         data_tests:
           - not_null
+      - name: quantite
+        data_tests:
+          - not_null
+          - positif
 
   - name: stg_fournisseurs
     description: "Une ligne par fournisseur."
@@ -20,3 +24,6 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: delai_promis_jours
+        data_tests:
+        - positif
