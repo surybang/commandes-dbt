@@ -1,0 +1,12 @@
+# seeds/_seeds.yml
+seeds:
+  - name: correspondance_fournisseurs
+    description: "Une ligne par ancien code fournisseur, avec le code qui le remplace."
+    columns:
+      - name: ancien_code
+        data_tests:
+          - unique
+          - not_null
+      - name: id_fournisseur
+        data_tests:
+          - not_null

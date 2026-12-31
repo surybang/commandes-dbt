@@ -14,3 +14,7 @@ models:
     marts:
       +materialized: table
       +schema: marts
+
+seeds:
+  commandes:
+    +schema: referentiel

@@ -14,8 +14,7 @@ models:
               arguments:
                 to: ref('dim_fournisseurs')
                 field: id_fournisseur
-              config:
-                severity: warn
+
       - name: quantite
         data_tests:
           - dbt_utils.accepted_range:
