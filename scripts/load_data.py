@@ -4,7 +4,7 @@ from pathlib import Path
 
 import duckdb
 
-URL = "https://minio.lab.sspcloud.fr/fabienhos/exemple_dbt"
+URL = "https://minio.lab.sspcloud.fr/fabienhos/exemple_dbt/septembre"
 BASE = Path(__file__).parents[1] / "commandes" / "commandes.duckdb"
 
 connexion = duckdb.connect(BASE)
