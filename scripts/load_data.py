@@ -9,6 +9,8 @@ URL = "https://minio.lab.sspcloud.fr/fabienhos/exemple_dbt"
 BASE = Path(__file__).parents[1] / "commandes" / "commandes.duckdb"
 
 mois = sys.argv[1]  # le mot écrit après le nom du script : septembre, octobre...
+# La date à laquelle la liste des fournisseurs était vraie
+DATES = {"septembre": "2026-09-01", "octobre": "2026-10-01", "novembre": "2026-11-01"}
 
 connexion = duckdb.connect(BASE)
 connexion.execute("CREATE SCHEMA IF NOT EXISTS raw")
@@ -36,7 +38,8 @@ connexion.execute(
 # Les fournisseurs : on remplace la liste par la plus récente
 connexion.execute(f"""
     CREATE OR REPLACE TABLE raw.fournisseurs AS
-    SELECT * FROM read_csv('{URL}/{mois}/fournisseurs.csv', all_varchar = true)
+    SELECT *, DATE '{DATES[mois]}' AS _as_of_date
+    FROM read_csv('{URL}/{mois}/fournisseurs.csv', all_varchar = true)
 """)
 
 connexion.close()

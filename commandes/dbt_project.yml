@@ -18,3 +18,7 @@ models:
 seeds:
   commandes:
     +schema: referentiel
+
+snapshots:
+  commandes:
+    +schema: snapshots

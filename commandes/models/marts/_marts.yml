@@ -1,20 +1,33 @@
+# models/marts/_marts.yml
 models:
+  - name: dim_fournisseurs_histo
+    description: "Une ligne par version de chaque fournisseur, avec ses dates de validité."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [id_fournisseur, _valid_from]
+
   - name: fct_commandes
     description: "Une ligne par commande, avec son délai et son retard."
     data_tests:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "date_livraison >= date_commande"
-          config:
-            severity: warn
     columns:
+      - name: id_commande
+        data_tests:
+          - unique
+          - not_null
       - name: id_fournisseur
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_fournisseurs')
                 field: id_fournisseur
-
+      - name: delai_promis_jours
+        description: "Délai promis par le fournisseur le jour de la commande."
+        data_tests:
+          - not_null
       - name: quantite
         data_tests:
           - dbt_utils.accepted_range:
@@ -24,7 +37,7 @@ models:
 
 unit_tests:
   - name: test_calcul_du_retard
-    description: "On est en retard à partir du lendemain du délai promis."
+    description: "Le retard se calcule avec le délai valable le jour de la commande."
     model: fct_commandes
     given:
       - input: ref('int_commandes_dedoublonnees')
@@ -32,11 +45,14 @@ unit_tests:
           - {id_commande: 1, id_fournisseur: F01, date_commande: 2026-09-01, date_livraison: 2026-09-04}
           - {id_commande: 2, id_fournisseur: F01, date_commande: 2026-09-01, date_livraison: 2026-09-05}
           - {id_commande: 3, id_fournisseur: F01, date_commande: 2026-09-01, date_livraison: null}
-      - input: ref('dim_fournisseurs')
+          - {id_commande: 4, id_fournisseur: F01, date_commande: 2026-10-01, date_livraison: 2026-10-07}
+      - input: ref('dim_fournisseurs_histo')
         rows:
-          - {id_fournisseur: F01, delai_promis_jours: 3}
+          - {id_fournisseur: F01, delai_promis_jours: 3, _valid_from: 2026-09-01, _valid_to: 2026-10-01}
+          - {id_fournisseur: F01, delai_promis_jours: 6, _valid_from: 2026-10-01, _valid_to: 9999-12-31}
     expect:
       rows:
         - {id_commande: 1, est_en_retard: false}
         - {id_commande: 2, est_en_retard: true}
         - {id_commande: 3, est_en_retard: null}
+        - {id_commande: 4, est_en_retard: false}
