@@ -1,0 +1,23 @@
+# models/marts/_exposures.yml
+exposures:
+  - name: tableau_de_bord_achats
+    label: "Tableau de bord des achats"
+    type: dashboard
+    description: "Suivi mensuel des retards, présenté au comité fournisseurs."
+    url: https://exemple.fr/tableau-de-bord-achats
+    owner:
+      name: Service achats
+      email: achats@exemple.fr
+    depends_on:
+      - ref('performance_fournisseurs')
+
+  - name: prediction_retard
+    label: "Prédiction des retards"
+    type: ml
+    description: "Estime, le jour de la commande, le risque qu'elle arrive en retard. Réentraîné chaque mois."
+    url: https://exemple.fr/modeles/prediction-retard
+    owner:
+      name: Équipe data science
+      email: data-science@exemple.fr
+    depends_on:
+      - ref('fct_commandes')

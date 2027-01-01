@@ -1,14 +1,34 @@
 # models/marts/_marts.yml
 models:
+  - name: dim_fournisseurs
+    description: "Une ligne par fournisseur, dans son état actuel. Pour connaître un ancien délai, utiliser dim_fournisseurs_histo."
+    config:
+      meta:
+        owner: equipe-achats
+    columns:
+      - name: delai_promis_jours
+        description: "Délai promis aujourd'hui, en jours calendaires."
+
   - name: dim_fournisseurs_histo
     description: "Une ligne par version de chaque fournisseur, avec ses dates de validité."
+    config:
+      meta:
+        owner: equipe-achats
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [id_fournisseur, _valid_from]
+    columns:
+      - name: _valid_from
+        description: "Premier jour de validité, inclus."
+      - name: _valid_to
+        description: "Fin de validité, exclue. Vaut 9999-12-31 pour la version en cours."
 
   - name: fct_commandes
     description: "Une ligne par commande, avec son délai et son retard."
+    config:
+      meta:
+        owner: equipe-achats
     data_tests:
       - dbt_utils.expression_is_true:
           arguments:
@@ -24,16 +44,34 @@ models:
               arguments:
                 to: ref('dim_fournisseurs')
                 field: id_fournisseur
-      - name: delai_promis_jours
-        description: "Délai promis par le fournisseur le jour de la commande."
-        data_tests:
-          - not_null
+      - name: date_livraison
+        description: "Vide tant que la commande n'est pas livrée."
       - name: quantite
+        description: "En unités, jamais en palettes."
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 1
                 max_value: 500
+      - name: delai_promis_jours
+        description: "Délai promis par le fournisseur le jour de la commande, en jours calendaires."
+        data_tests:
+          - not_null
+      - name: est_en_retard
+        description: "Vrai si le délai réel dépasse le délai promis. Livré pile au délai promis, on est à l'heure. Vide tant que la commande n'est pas livrée."
+
+  - name: performance_fournisseurs
+    description: "Une ligne par fournisseur. Répond à la question : qui livre en retard ?"
+    config:
+      meta:
+        owner: equipe-achats
+    columns:
+      - name: nb_commandes
+        description: "Toutes les commandes, livrées ou en cours."
+      - name: taux_livraison_pct
+        description: "Part des commandes déjà livrées, en %."
+      - name: taux_retard_pct
+        description: "Part des commandes livrées arrivées en retard, en %. Les commandes en cours sont exclues."
 
 unit_tests:
   - name: test_calcul_du_retard

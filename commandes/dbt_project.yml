@@ -5,6 +5,9 @@ profile: commandes
 
 models:
   commandes:
+    +persist_docs:
+      relation: true
+      columns: true
     staging:
       +materialized: view
       +schema: staging
@@ -18,3 +21,6 @@ models:
 seeds:
   commandes:
     +schema: referentiel
+
+info_schema:
+  version: 1

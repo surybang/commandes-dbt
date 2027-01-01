@@ -1,16 +1,26 @@
 # models/staging/_sources.yml
 sources:
   - name: raw            # le schéma où le script a chargé les tables
+    description: "Fichiers mensuels du service achats, chargés sans modification par scripts/load_data.py."
     tables:
       - name: commandes
+        description: "Delta mensuel : les nouvelles commandes, et les anciennes qui ont changé. Une commande peut donc apparaître plusieurs fois."
+        columns:
+          - name: _loaded_at
+            description: "Date et heure de réception de la ligne."
       - name: fournisseurs
+        description: "Stock mensuel : la liste complète, arrêtée au 1er du mois. Toutes les photos sont conservées."
         config:
           loaded_at_field: "cast(_as_of_date as timestamptz)"
           freshness:
             warn_after: {count: 35, period: day}
+        columns:
+          - name: _as_of_date
+            description: "Date à laquelle la liste était vraie. À ne pas confondre avec _loaded_at."
 
 models:
   - name: stg_commandes
+    description: "Une ligne par version reçue d'une commande."
     columns:
       - name: id_commande
         data_tests:
@@ -24,6 +34,7 @@ models:
           - not_null
 
   - name: stg_fournisseurs
+    description: "Une ligne par fournisseur et par photo mensuelle."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
