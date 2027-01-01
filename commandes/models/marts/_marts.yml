@@ -6,6 +6,10 @@ models:
       meta:
         owner: equipe-achats
     columns:
+      - name: id_fournisseur
+        data_tests:
+          - unique
+          - not_null
       - name: delai_promis_jours
         description: "Délai promis aujourd'hui, en jours calendaires."
 
@@ -60,19 +64,6 @@ models:
       - name: est_en_retard
         description: "Vrai si le délai réel dépasse le délai promis. Livré pile au délai promis, on est à l'heure. Vide tant que la commande n'est pas livrée."
 
-  - name: performance_fournisseurs
-    description: "Une ligne par fournisseur. Répond à la question : qui livre en retard ?"
-    config:
-      meta:
-        owner: equipe-achats
-    columns:
-      - name: nb_commandes
-        description: "Toutes les commandes, livrées ou en cours."
-      - name: taux_livraison_pct
-        description: "Part des commandes déjà livrées, en %."
-      - name: taux_retard_pct
-        description: "Part des commandes livrées arrivées en retard, en %. Les commandes en cours sont exclues."
-
 unit_tests:
   - name: test_calcul_du_retard
     description: "Le retard se calcule avec le délai valable le jour de la commande."
@@ -97,7 +88,7 @@ unit_tests:
 
   - name: test_versions_fournisseurs
     description: "Une valeur qui revient ouvre une nouvelle version, une photo identique n'en ouvre pas."
-    model: dim_fournisseurs_historique
+    model: dim_fournisseurs_histo
     given:
       - input: ref('stg_fournisseurs')
         rows:

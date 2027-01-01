@@ -9,7 +9,7 @@ exposures:
       name: Service achats
       email: achats@exemple.fr
     depends_on:
-      - ref('performance_fournisseurs')
+      - ref('agg_performance_fournisseurs')
 
   - name: prediction_retard
     label: "Prédiction des retards"

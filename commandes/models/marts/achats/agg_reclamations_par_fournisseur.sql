@@ -1,4 +1,4 @@
--- models/marts/reclamations_par_fournisseur.sql
+-- models/marts/achats/agg_reclamations_par_fournisseur.sql
 with reclamations as (
 
     select * from {{ ref('stg_reclamations') }}

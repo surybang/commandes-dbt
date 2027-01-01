@@ -1,4 +1,4 @@
--- models/marts/performance_fournisseurs.sql
+-- models/marts/achats/agg_performance_fournisseurs.sql
 with commandes as (
 
     select * from {{ ref('fct_commandes') }}

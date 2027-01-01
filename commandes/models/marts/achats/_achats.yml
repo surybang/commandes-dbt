@@ -1,0 +1,20 @@
+# models/marts/achats/_achats.yml
+models:
+  - name: agg_performance_fournisseurs
+    description: "Une ligne par fournisseur. Répond à la question : qui livre en retard ?"
+    config:
+      meta:
+        owner: equipe-achats
+    columns:
+      - name: nb_commandes
+        description: "Toutes les commandes, livrées ou en cours."
+      - name: taux_livraison_pct
+        description: "Part des commandes déjà livrées, en %."
+      - name: taux_retard_pct
+        description: "Part des commandes livrées arrivées en retard, en %. Les commandes en cours sont exclues."
+
+  - name: agg_reclamations_par_fournisseur
+    description: "Une ligne par fournisseur ayant reçu au moins une réclamation."
+    columns:
+      - name: nb_contacts
+        description: "Nombre de personnes différentes."
