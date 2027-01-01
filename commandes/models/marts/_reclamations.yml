@@ -1,0 +1,30 @@
+# models/marts/_reclamations.yml
+models:
+  - name: dim_contacts
+    description: "Une ligne par contact. Le nom et l'e-mail sont réservés aux acheteurs concernés."
+    columns:
+      - name: cle_contact
+        config:
+          tags: [donnee_personnelle]
+        data_tests:
+          - unique
+          - not_null
+      - name: id_contact
+        description: "Identifiant dans le logiciel des achats."
+        config:
+          tags: [donnee_personnelle]
+        data_tests:
+          - unique
+      - name: nom_contact
+        config:
+          tags: [donnee_personnelle]
+      - name: email_contact
+        description: "Adresse la plus récente."
+        config:
+          tags: [donnee_personnelle]
+
+  - name: reclamations_par_fournisseur
+    description: "Une ligne par fournisseur ayant reçu au moins une réclamation."
+    columns:
+      - name: nb_contacts
+        description: "Nombre de personnes différentes."

@@ -1,0 +1,32 @@
+# models/staging/_reclamations.yml
+models:
+  - name: stg_reclamations
+    description: "Une ligne par réclamation. Contient des données personnelles, signalées par une étiquette."
+    columns:
+      - name: id_reclamation
+        data_tests:
+          - unique
+          - not_null
+      - name: id_commande
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_commandes')
+                field: id_commande
+      - name: cle_contact
+        config:
+          tags: [donnee_personnelle]
+        data_tests:
+          - not_null
+      - name: id_contact
+        config:
+          tags: [donnee_personnelle]
+      - name: nom_contact
+        config:
+          tags: [donnee_personnelle]
+      - name: email_contact
+        config:
+          tags: [donnee_personnelle]
+      - name: motif
+        data_tests:
+          - sans_coordonnees

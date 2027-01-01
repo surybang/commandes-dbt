@@ -17,6 +17,12 @@ sources:
         columns:
           - name: _as_of_date
             description: "Date à laquelle la liste était vraie. À ne pas confondre avec _loaded_at."
+      - name: reclamations
+        description: "Réclamations envoyées aux fournisseurs. Contient des données personnelles."
+  - name: coffre
+    description: "Secret utilisé pour calculer les clés. Lu uniquement par le compte de dbt."
+    tables:
+        - name: secret
 
 models:
   - name: stg_commandes
