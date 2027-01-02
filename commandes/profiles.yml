@@ -5,4 +5,8 @@ commandes:
     dev:
       type: duckdb
       path: commandes.duckdb
-      schema: dev_fho   # mettez votre user ou un pseudo : dev_fabienhos, dev_xxx ...
+      schema: "dev_{{ env_var('DBT_USER') }}"  # exportez votre user ou un pseudo : EXPORT DBT_USER = dev_fabienhos, dev_xxx ...
+    prod:
+      type: duckdb
+      path: commandes.duckdb
+      schema: prod
